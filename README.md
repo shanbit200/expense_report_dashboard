@@ -1,18 +1,18 @@
 # expense_report_dashboard: monthly expense report on Heroku
 
-Each night Heroku Scheduler runs `python expense_report.py`. On the last day of the
+Each night Heroku Scheduler runs `python monthly_expense_report.py`. On the last day of the
 month (India time) it reads that month's bank and card alert emails from Gmail, which
 it can only read and never change, and emails you the report. On every other day it
 does nothing.
 
 ## Files
-- `expense_report.py`: builds the report and sends it (Gmail SMTP)
+- `monthly_expense_report.py`: builds the report and sends it (Gmail SMTP)
 - `gmail_source.py`: reads alerts over IMAP and parses HDFC, IndusInd, ICICI, Axis, SBI and RBL
 - `test_parsers.py`, `test_gmail_fetch.py`: run `python -m unittest` before deploying
 
 ## Running locally
 Copy `.env.example` to `.env`, fill in your Gmail settings, then run
-`python3 expense_report.py --month 2026-11 --dry-run`.
+`python3 monthly_expense_report.py --month 2026-11 --dry-run`.
 
 ## One-time setup (Heroku)
 1. **Gmail app password.** Turn on 2-Step Verification, then create one at
@@ -32,13 +32,13 @@ Copy `.env.example` to `.env`, fill in your Gmail settings, then run
    heroku addons:create scheduler:standard
    heroku addons:open scheduler
    ```
-   Add a job with the command `python expense_report.py`, set to run **every day at
+   Add a job with the command `python monthly_expense_report.py`, set to run **every day at
    6:00 PM UTC** (11:30 PM IST). Scheduler jobs run on one-off dynos, so the app needs
    an Eco or Basic dyno plan. No web dyno is needed.
 
 ## Try it
 ```bash
-heroku run "python expense_report.py --month 2026-11 --dry-run"   # builds the report, sends nothing
-heroku run "python expense_report.py --month 2026-11 --force"     # sends November's report now
+heroku run "python monthly_expense_report.py --month 2026-11 --dry-run"   # builds the report, sends nothing
+heroku run "python monthly_expense_report.py --month 2026-11 --force"     # sends November's report now
 heroku logs --source app --tail
 ```

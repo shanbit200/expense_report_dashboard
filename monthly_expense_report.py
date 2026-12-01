@@ -9,9 +9,9 @@ IMAP, REPORT_SOURCE=gmail, the default on Heroku) or from ledger.json
 Run daily from launchd/cron: it only sends on the last day of the month unless
 --force or --month is given.
 
-  python3 expense_report.py                 # send if today is the last day of the month
-  python3 expense_report.py --dry-run       # write report-YYYY-MM.html, send nothing
-  python3 expense_report.py --month 2026-11 --force   # send November's report now
+  python3 monthly_expense_report.py                 # send if today is the last day of the month
+  python3 monthly_expense_report.py --dry-run       # write report-YYYY-MM.html, send nothing
+  python3 monthly_expense_report.py --month 2026-11 --force   # send November's report now
 
 Settings (environment variables / Heroku config vars, or report_config.json):
   REPORT_SOURCE               gmail (default) or ledger
