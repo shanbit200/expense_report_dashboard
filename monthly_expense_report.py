@@ -256,13 +256,16 @@ def app_password(sender):
     pw = os.environ.get("GMAIL_APP_PASSWORD")
     if pw:
         return pw
-    try:
-        return subprocess.run(
-            ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", sender, "-w"],
-            check=True, capture_output=True, text=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        sys.exit("No Gmail app password found. Store it with:\n"
-                 f"  security add-generic-password -s {KEYCHAIN_SERVICE} -a {sender} -w")
+    if sys.platform == "darwin":
+        try:
+            return subprocess.run(
+                ["security", "find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", sender, "-w"],
+                check=True, capture_output=True, text=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    sys.exit("GMAIL_APP_PASSWORD is not set.\n"
+             "  Heroku: heroku config:set -a <app> GMAIL_APP_PASSWORD=<16-char app password>\n"
+             "  Local:  add GMAIL_APP_PASSWORD=... to the .env file next to this script")
 
 
 def send(subject, html_body, text_body, sender, recipients):
