@@ -1,7 +1,7 @@
 # expense_report_dashboard: monthly expense report on Heroku
 
-Each night Heroku Scheduler runs `python monthly_expense_report.py`. On the last day of the
-month (India time) it reads that month's bank and card alert emails from Gmail, which
+Each night Heroku Scheduler runs `python monthly_expense_report.py --send-at 23:45`. On the
+last day of the month (India time) it waits until 11:45 PM IST, then reads that month's bank and card alert emails from Gmail, which
 it can only read and never change, and emails you the report. On every other day it
 does nothing.
 
@@ -32,8 +32,10 @@ Copy `.env.example` to `.env`, fill in your Gmail settings, then run
    heroku addons:create scheduler:standard
    heroku addons:open scheduler
    ```
-   Add a job with the command `python monthly_expense_report.py`, set to run **every day at
-   6:00 PM UTC** (11:30 PM IST). Scheduler jobs run on one-off dynos, so the app needs
+   Add a job with the command `python monthly_expense_report.py --send-at 23:45`, set to run
+   **every day at 6:00 PM UTC** (11:30 PM IST). Scheduler can only start jobs on the hour or
+   half hour, so on the last day the job waits 15 minutes and sends at 11:45 PM IST; on other
+   days it exits at once. Scheduler jobs run on one-off dynos, so the app needs
    an Eco or Basic dyno plan. No web dyno is needed.
 
 ## Try it

@@ -33,6 +33,7 @@ import re
 import smtplib
 import ssl
 import subprocess
+import time
 import sys
 from collections import defaultdict
 from email.message import EmailMessage
@@ -286,12 +287,23 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="write the HTML report to a file instead of sending")
     ap.add_argument("--ledger", type=Path, default=LEDGER)
     ap.add_argument("--source", choices=["gmail", "ledger"], help="where transactions come from (default: REPORT_SOURCE or gmail)")
+    ap.add_argument("--send-at", default=os.environ.get("REPORT_SEND_AT"),
+                    help="HH:MM in IST: on the last day, wait until this time before building and sending "
+                         "(Heroku Scheduler only starts jobs on the hour or half hour)")
     args = ap.parse_args()
 
     today = dt.datetime.now(IST).date()
-    if not (args.force or args.dry_run or args.month) and not is_last_day(today):
+    scheduled = not (args.force or args.dry_run or args.month)
+    if scheduled and not is_last_day(today):
         print(f"{today}: not the last day of the month, nothing to send.")
         return
+    if scheduled and args.send_at:
+        hh, mm = map(int, args.send_at.split(":"))
+        target = dt.datetime.combine(today, dt.time(hh, mm), IST)
+        wait = (target - dt.datetime.now(IST)).total_seconds()
+        if wait > 0:
+            print(f"Last day of the month: waiting {wait / 60:.0f} min until {args.send_at} IST", flush=True)
+            time.sleep(wait)
 
     month = args.month or today.strftime("%Y-%m")
     source = args.source or os.environ.get("REPORT_SOURCE", "gmail")
